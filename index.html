@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enes Aksoy — Links</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #07070d;
+      --surface:   #0f0f1a;
+      --border:    #1e1e30;
+      --green:     #00ff88;
+      --green-dim: #00c26a;
+      --blue:      #58a6ff;
+      --purple:    #bc8cff;
+      --orange:    #ff9f43;
+      --text:      #c9d1d9;
+      --muted:     #586069;
+      --font:      'JetBrains Mono', monospace;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* scanline overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,255,136,0.015) 2px,
+        rgba(0,255,136,0.015) 4px
+      );
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .page {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 48px 20px 80px;
+    }
+
+    /* ── BOOT SEQUENCE ── */
+    #boot {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 32px;
+      transition: opacity 0.6s ease;
+    }
+    #boot.hidden { opacity: 0; pointer-events: none; }
+    .boot-lines { max-width: 480px; width: 100%; }
+    .boot-line {
+      color: var(--green);
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.2s, transform 0.2s;
+      margin-bottom: 4px;
+      white-space: pre;
+    }
+    .boot-line.show { opacity: 1; transform: translateY(0); }
+    .boot-line .prefix { color: var(--muted); }
+    .boot-line .ok { color: var(--green); }
+    .boot-line .val { color: var(--blue); }
+
+    /* ── CURSOR ── */
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 14px;
+      background: var(--green);
+      vertical-align: middle;
+      animation: blink 1s step-end infinite;
+      margin-left: 2px;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    /* ── HEADER ── */
+    .header { margin-bottom: 40px; }
+    .prompt-line {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 16px;
+      letter-spacing: 0.05em;
+    }
+    .prompt-line span { color: var(--green); }
+
+    .avatar-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2px solid var(--green);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(0,255,136,0.2);
+      color: var(--green);
+      font-weight: 700;
+    }
+    .name-block {}
+    .name {
+      font-size: 22px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.02em;
+    }
+    .handle {
+      color: var(--green);
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    .bio {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--green);
+      padding: 14px 16px;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.7;
+    }
+    .bio .comment { color: var(--muted); }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .tag {
+      background: rgba(0,255,136,0.08);
+      border: 1px solid rgba(0,255,136,0.25);
+      color: var(--green);
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.04em;
+    }
+    .tag.blue  { background: rgba(88,166,255,0.08); border-color: rgba(88,166,255,0.25); color: var(--blue); }
+    .tag.purple{ background: rgba(188,140,255,0.08); border-color: rgba(188,140,255,0.25); color: var(--purple); }
+    .tag.orange{ background: rgba(255,159,67,0.08); border-color: rgba(255,159,67,0.25); color: var(--orange); }
+
+    .xp-line {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+    .xp-line .val { color: var(--orange); font-weight: 500; }
+
+    /* ── ABOUT BLOCK ── */
+    .about-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-top: 20px;
+      font-size: 13px;
+      line-height: 1.85;
+      color: var(--text);
+      position: relative;
+    }
+    .about-block .about-header {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .about-block .about-header::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .about-block p { margin-bottom: 8px; }
+    .about-block p:last-child { margin-bottom: 0; }
+    .about-block .hl { color: var(--green); font-weight: 500; }
+    .about-block .hl-blue { color: var(--blue); font-weight: 500; }
+    .about-block .hl-orange { color: var(--orange); font-weight: 500; }
+    .about-block .hl-purple { color: var(--purple); font-weight: 500; }
+
+    /* ── SECTION ── */
+    .section-label {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+      margin-top: 36px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ── LINK CARDS ── */
+    .links { display: flex; flex-direction: column; gap: 10px; }
+
+    .link-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s, box-shadow 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .link-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--accent, var(--green));
+      border-radius: 8px 0 0 8px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .link-card:hover {
+      border-color: var(--accent, var(--green));
+      background: rgba(0,255,136,0.04);
+      transform: translateX(4px);
+      box-shadow: 0 0 16px rgba(0,255,136,0.08);
+    }
+    .link-card:hover::before { opacity: 1; }
+
+    .link-card.blue-accent { --accent: var(--blue); }
+    .link-card.blue-accent:hover { background: rgba(88,166,255,0.05); box-shadow: 0 0 16px rgba(88,166,255,0.1); border-color: var(--blue); }
+    .link-card.purple-accent { --accent: var(--purple); }
+    .link-card.purple-accent:hover { background: rgba(188,140,255,0.05); box-shadow: 0 0 16px rgba(188,140,255,0.1); border-color: var(--purple); }
+    .link-card.orange-accent { --accent: var(--orange); }
+    .link-card.orange-accent:hover { background: rgba(255,159,67,0.05); box-shadow: 0 0 16px rgba(255,159,67,0.1); border-color: var(--orange); }
+
+    .link-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 18px;
+    }
+
+    .link-body { flex: 1; min-width: 0; }
+    .link-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .link-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .link-arrow {
+      color: var(--muted);
+      font-size: 16px;
+      flex-shrink: 0;
+      transition: color 0.2s, transform 0.2s;
+    }
+    .link-card:hover .link-arrow {
+      color: var(--accent, var(--green));
+      transform: translateX(2px);
+    }
+
+    /* ── STATS BAR ── */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 36px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--green);
+      display: block;
+    }
+    .stat-key {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      margin-top: 48px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .footer .green { color: var(--green); }
+
+    /* ── MOBILE ── */
+    @media (max-width: 480px) {
+      .page { padding: 32px 16px 60px; }
+      .name { font-size: 18px; }
+      .avatar { width: 60px; height: 60px; font-size: 22px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- BOOT SEQUENCE -->
+<div id="boot">
+  <div class="boot-lines" id="bootLines"></div>
+</div>
+
+<!-- MAIN PAGE -->
+<main class="page" id="mainPage" style="opacity:0;transition:opacity 0.6s ease;">
+
+  <div class="header">
+    <div class="prompt-line"><span>~/enes-aksoy</span> $ cat profile.json</div>
+
+    <div class="avatar-row">
+      <div class="avatar">EA</div>
+      <div class="name-block">
+        <div class="name">Enes Aksoy</div>
+        <div class="handle">@yoskasss · @HeJo-1</div>
+      </div>
+    </div>
+
+    <div class="bio">
+      <span class="comment">// Software developer · 7 years of experience</span><br/>
+      Low-level programming enthusiast. C · Golang · Python.<br/>
+      Siber güvenlik · Kriptografi · Oyun geliştirme · AI alanında projeler.
+    </div>
+
+    <div class="tags">
+      <span class="tag">C</span>
+      <span class="tag">Golang</span>
+      <span class="tag">Python</span>
+      <span class="tag blue">Siber Güvenlik</span>
+      <span class="tag purple">Kriptografi</span>
+      <span class="tag orange">Game Dev</span>
+      <span class="tag blue">AI</span>
+      <span class="tag">Low-Level</span>
+    </div>
+
+    <div class="xp-line">// <span class="val">7 yıl</span> aktif geliştirme deneyimi &nbsp;·&nbsp; systems programmer at heart</div>
+
+    <div class="about-block">
+      <div class="about-header">readme.md</div>
+      <p>Merhabalar, ben <span class="hl">Enes</span> — 18 yaşındayım. <span class="hl">11 yaşından beri</span>, yani <span class="hl">7 yıldır</span> yazılımla uğraşıyorum.</p>
+      <p><span class="hl">C</span>, <span class="hl">Golang</span> ve <span class="hl">Python</span> ile kod yazıyorum. <span class="hl-blue">Siber güvenlik</span>, <span class="hl-purple">kriptografi</span>, <span class="hl-orange">oyun geliştirme</span> ve <span class="hl-blue">AI</span> alanlarında çeşitli projeler geliştirdim. <span class="hl">Low-level programming</span> benim için bir tutku.</p>
+      <p>Bir dönem <span class="hl-blue">T3 AI</span>'da kod yazdım. <span class="hl-orange">TÜBİTAK Bilim Olimpiyatları</span> gibi yarışmalara katıldım. Sıfırdan kendi işletim sistemimi yazdım — çünkü neden olmasın.</p>
+    </div>
+  </div>
+
+  <!-- GitHub Links -->
+  <div class="section-label">GitHub</div>
+  <div class="links">
+
+    <a href="https://github.com/yoskasss" target="_blank" rel="noopener" class="link-card">
+      <div class="link-icon">⌨</div>
+      <div class="link-body">
+        <div class="link-title">github.com/yoskasss</div>
+        <div class="link-sub">Yazılım &amp; Geliştirme projeleri</div>
+      </div>
+      <div class="link-arrow">→</div>
+    </a>
+
+    <a href="https://github.com/HeJo-1" target="_blank" rel="noopener" class="link-card blue-accent">
+      <div class="link-icon">🔐</div>
+      <div class="link-body">
+        <div class="link-title">github.com/HeJo-1</div>
+        <div class="link-sub">Siber Güvenlik projeleri</div>
+      </div>
+      <div class="link-arrow">→</div>
+    </a>
+
+  </div>
+
+  <!-- Projeler -->
+  <div class="section-label">Projelerim</div>
+  <div class="links">
+
+    <a href="https://yoskasss.github.io/yoskOS" target="_blank" rel="noopener" class="link-card orange-accent">
+      <div class="link-icon">🖥</div>
+      <div class="link-body">
+        <div class="link-title">yoskOS</div>
+        <div class="link-sub">Sıfırdan yazdığım işletim sistemi</div>
+      </div>
+      <div class="link-arrow">→</div>
+    </a>
+
+    <a href="https://zekanetlabs.free.nf/index.html#about" target="_blank" rel="noopener" class="link-card blue-accent">
+      <div class="link-icon">🚀</div>
+      <div class="link-body">
+        <div class="link-title">ZekaNet Labs</div>
+        <div class="link-sub">Küçük bir startup girişimi</div>
+      </div>
+      <div class="link-arrow">→</div>
+    </a>
+
+    <a href="https://shitmyweb.free.nf" target="_blank" rel="noopener" class="link-card purple-accent">
+      <div class="link-icon">🕵</div>
+      <div class="link-body">
+        <div class="link-title">ShitMyWeb</div>
+        <div class="link-sub">Anonim, log tutmayan medya paylaşım sitesi</div>
+      </div>
+      <div class="link-arrow">→</div>
+    </a>
+
+    <a href="https://yoskfunc.site.je" target="_blank" rel="noopener" class="link-card">
+      <div class="link-icon">∫</div>
+      <div class="link-body">
+        <div class="link-title">YoskFunc</div>
+        <div class="link-sub">Fonksiyon analiz uygulaması</div>
+      </div>
+      <div class="link-arrow">→</div>
+    </a>
+
+  </div>
+
+  <!-- Professional -->
+  <div class="section-label">Profesyonel</div>
+  <div class="links">
+
+    <a href="https://www.linkedin.com/in/enes-aksoy54/" target="_blank" rel="noopener" class="link-card blue-accent">
+      <div class="link-icon">💼</div>
+      <div class="link-body">
+        <div class="link-title">LinkedIn — Enes Aksoy</div>
+        <div class="link-sub">Kariyer &amp; profesyonel ağ</div>
+      </div>
+      <div class="link-arrow">→</div>
+    </a>
+
+  </div>
+
+  <!-- Social -->
+  <div class="section-label">Sosyal</div>
+  <div class="links">
+
+    <a href="https://instagram.com/enes.aksoy69" target="_blank" rel="noopener" class="link-card purple-accent">
+      <div class="link-icon">📸</div>
+      <div class="link-body">
+        <div class="link-title">@enes.aksoy69</div>
+        <div class="link-sub">Instagram</div>
+      </div>
+      <div class="link-arrow">→</div>
+    </a>
+
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-box">
+      <span class="stat-val">7</span>
+      <span class="stat-key">Yıl Deneyim</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-val">3</span>
+      <span class="stat-key">Dil (C/Go/Py)</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-val">∞</span>
+      <span class="stat-key">Low-Level Aşkı</span>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span class="green">$</span> exit 0 &nbsp;·&nbsp; built with ♥ &amp; terminal vibes
+  </div>
+
+</main>
+
+<script>
+  const lines = [
+    { text: '$ ssh enes@aksoy.dev', delay: 0 },
+    { text: '<span class="ok">Connected.</span> Welcome back, traveler.', delay: 300 },
+    { text: '$ whoami', delay: 700 },
+    { text: '<span class="val">enes-aksoy</span>  —  software developer', delay: 1000 },
+    { text: '$ cat /etc/experience', delay: 1400 },
+    { text: '<span class="prefix">experience:</span> <span class="val">7 years</span>', delay: 1700 },
+    { text: '<span class="prefix">langs:</span>     <span class="val">C  Golang  Python</span>', delay: 1950 },
+    { text: '<span class="prefix">domains:</span>   <span class="val">security  crypto  gamedev  AI</span>', delay: 2200 },
+    { text: '<span class="prefix">passion:</span>   <span class="val">low-level programming</span>', delay: 2450 },
+    { text: '$ loading links<span class="cursor"></span>', delay: 2800 },
+  ];
+
+  const container = document.getElementById('bootLines');
+  const boot = document.getElementById('boot');
+  const main = document.getElementById('mainPage');
+
+  lines.forEach(({ text, delay }) => {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'boot-line';
+      el.innerHTML = text;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.add('show'));
+    }, delay);
+  });
+
+  setTimeout(() => {
+    boot.classList.add('hidden');
+    main.style.opacity = '1';
+  }, 3600);
+</script>
+
+</body>
+</html>
